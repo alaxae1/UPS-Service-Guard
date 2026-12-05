@@ -2,7 +2,7 @@
 
 # UPS Service Guard (`upsguard`) – wtyczka Unraid
 
-**Wersja: 0.1.0** · licencja GPL-2.0-or-later
+**Wersja: 0.1.1** · licencja GPL-2.0-or-later
 
 UPS Service Guard decyduje, które usługi działają, gdy serwer Unraid pracuje na zasilaniu z UPS-a, aż do
 bezpiecznego wyłączenia przez NUT. Zatrzymuje, wstrzymuje albo wysyła sygnały do kontenerów Docker, maszyn
@@ -68,7 +68,7 @@ przywraca to, co sama zatrzymała, w odwrotnej kolejności. Działa razem z wtyc
    https://raw.githubusercontent.com/alaxae1/UPS-Service-Guard/main/upsguard.plg
    ```
    Repozytorium musi być **publiczne**, inaczej Unraid nie pobierze pliku. Dla repozytorium prywatnego skopiuj
-   `upsguard.plg` i `packages/upsguard-0.1.0-noarch-1.txz` do `/boot/config/plugins/upsguard/`, a potem
+   `upsguard.plg` i `packages/upsguard-0.1.1-noarch-1.txz` do `/boot/config/plugins/upsguard/`, a potem
    zainstaluj z lokalnej ścieżki `/boot/config/plugins/upsguard/upsguard.plg`.
 4. Otwórz **Settings → User Utilities → UPS Service Guard**.
 
@@ -184,6 +184,8 @@ dostają wysoki priorytet, aby zatrzymywać je na końcu, a uruchamiać na pocz�
 ## Aktualizacja i migracja danych
 
 - **Plugins → Check for Updates → Update** albo ponowna instalacja z tym samym URL.
+- Po aktualizacji odśwież stronę wtyczki w przeglądarce (na iPhonie/iPadzie zamknij i otwórz kartę), aby
+  wczytać nowy skrypt strony. Pliki CSS/JS mają wersjonowane adresy, więc zwykle wystarcza zwykłe odświeżenie.
 - Konfiguracja, stan, historia i logi leżą w `/boot/config/plugins/upsguard/`. Aktualizacja ich **nie usuwa**,
   a odinstalowanie też je zostawia.
 - Plik konfiguracji ma `schema_version`. Przy zmianie formatu wtyczka przed migracją zapisuje oryginał jako
@@ -230,8 +232,9 @@ poleceń. Nie uruchamia żadnej usługi sieciowej ani procesu w tle poza czasem 
   argumentów przez `proc_open([...])`. Polecenia shell są dzielone na słowa bez interpretacji `$`, `;`, `|`, `` ` ``.
 - Walidacja: nazwy kontenerów (reguła Dockera), nazwy VM (litery, cyfry, spacja, `._()+-`, bez wiodącego `-`),
   ścieżki programów (bezwzględne, bez `..`), liczby (zakresy), sygnały (whitelista), nazwa UPS.
-- API: tylko przez zalogowany WebGUI. Zmiany wymagają POST i tokenu CSRF Unraid (sprawdzanego ponownie
-  w `api.php`), dane wyjściowe są wstawiane w UI przez `textContent`.
+- API: tylko przez zalogowany WebGUI. Zmiany wymagają POST i tokenu CSRF Unraid. Unraid sprawdza `csrf_token`
+  i usuwa go z `$_POST`, dlatego strona wysyła go też jako `ug_csrf`, który `api.php` sprawdza ponownie
+  (`include/Csrf.php`). Dane wyjściowe są wstawiane w UI przez `textContent`.
 - Program polecenia shell nie może być zapisywalny dla grupy ani innych (poza flashem `/boot`, który nie
   przechowuje uprawnień).
 - W kodzie nie ma haseł, tokenów ani kluczy.
@@ -280,6 +283,8 @@ tests/dev/serve.sh              # podgląd UI na http://127.0.0.1:8090 z danymi 
 build/build.sh                  # buduje packages/*.txz i aktualizuje sumy w upsguard.plg
 build/build.sh --check          # CI: spójność wersji + powtarzalność paczki + sumy kontrolne
 ```
+
+Stare paczki zostają w `packages/`, bo `.plg` z tagu starszej wersji pobiera paczkę z gałęzi `main`.
 
 Wydanie: podnieś wersję w `VERSION`, `include/bootstrap.php`, `UPSGuard.page`, `upsguard.plg`, `README.md`,
 dodaj wpis w `CHANGELOG.md`, uruchom `build/build.sh`, scal PR i oznacz commit tagiem `vX.Y.Z`.

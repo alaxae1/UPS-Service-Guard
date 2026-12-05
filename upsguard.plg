@@ -3,15 +3,15 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "upsguard">
 <!ENTITY author    "alaxae1">
-<!ENTITY version   "0.1.0">
+<!ENTITY version   "0.1.1">
 <!ENTITY launch    "Settings/UPSGuard">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/alaxae1/UPS-Service-Guard/main">
 <!ENTITY pluginURL "&gitURL;/upsguard.plg">
 <!ENTITY pkgURL    "&gitURL;/packages">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
 <!ENTITY pkgNAME   "upsguard-&version;-noarch-1">
-<!ENTITY pkgSHA256 "e1ef7ad0d3e72a26401218f43f0ed5a123cbd864f894008eb212a3a7e9278089">
-<!ENTITY pkgMD5    "3ce8653ffcfd579aa425f141a24dcd30">
+<!ENTITY pkgSHA256 "318bdfc6a74ffb7a891f66436f0dbac9f5045fe6ec89ab602d569b6e03d2ed4b">
+<!ENTITY pkgMD5    "24c18dc722a4f360226d09fa51da5167">
 <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
 ]>
 
@@ -19,6 +19,8 @@
 
 <CHANGES>
 ## UPS Service Guard
+###0.1.1
+- Fix: saving settings and every button in the WebGUI failed with "invalid CSRF token - reload the page". Unraid removes csrf_token from POST data after validating it; the page now also sends the token as ug_csrf for the plugin's own check.
 ###0.1.0
 - Initial release: staged management of Docker containers, VMs and shell services while on UPS battery, integrated with NUT v3 (nut3).
 - ONBATT delay, up to 3 stages (time / battery % / runtime), ordered shutdown stage on LOWBATT/FSD, restore on ONLINE in reverse order.
