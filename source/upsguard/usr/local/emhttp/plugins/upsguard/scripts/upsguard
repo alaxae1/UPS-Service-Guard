@@ -1,0 +1,106 @@
+#!/usr/bin/php
+<?php
+/**
+ * UPS Service Guard command line interface.
+ *
+ *   upsguard event <NAME> [--source S]  queue a NUT event (called by the hook block)
+ *   upsguard runner                     outage state machine (started automatically)
+ *   upsguard boot                       plugin start: cron, hook, resume after reboot
+ *   upsguard stopping                   Unraid array stop hook (blocking ordered shutdown)
+ *   upsguard watchdog                   cron safety net
+ *   upsguard run-stage <1-3|shutdown>   run a stage now (honours dry-run mode)
+ *   upsguard restore                    restore services stopped by the plugin
+ *   upsguard simulate                   print the dry-run plan as JSON
+ *   upsguard status                     print state and UPS reading as JSON
+ *   upsguard hook install|remove|status
+ *   upsguard uninstall                  remove hook + cron (configuration is kept)
+ *
+ * Requires root: it controls Docker, libvirt and writes /boot/config/plugins/upsguard.
+ */
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/include/bootstrap.php';
+
+use UpsGuard\App;
+use UpsGuard\Hooks;
+use UpsGuard\UpsReader;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+function out(mixed $data): void
+{
+    echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
+}
+
+$cmd = $argv[1] ?? 'help';
+$arg = $argv[2] ?? '';
+umask(077);
+
+try {
+    $app = new App();
+    switch ($cmd) {
+        case 'event':
+            $src = 'nut';
+            $i = array_search('--source', $argv, true);
+            if ($i !== false && isset($argv[$i + 1]) && preg_match('/^[a-z0-9 _-]{1,20}$/i', $argv[$i + 1])) {
+                $src = $argv[$i + 1];
+            }
+            if (!$app->dispatch(strtoupper($arg), [], $src)) {
+                fwrite(STDERR, "unknown event: $arg\n");
+                exit(2);
+            }
+            exit(0);
+        case 'runner':
+            exit($app->runLoop());
+        case 'boot':
+            exit($app->boot());
+        case 'stopping':
+            exit($app->stopping());
+        case 'watchdog':
+            exit($app->watchdog());
+        case 'run-stage':
+            if ($arg === 'shutdown') {
+                $app->dispatch('RUN_SHUTDOWN', [], 'cli');
+            } elseif (preg_match('/^[1-3]$/', $arg)) {
+                $app->dispatch('RUN_STAGE', ['stage' => (int)$arg], 'cli');
+            } else {
+                fwrite(STDERR, "usage: upsguard run-stage <1|2|3|shutdown>\n");
+                exit(2);
+            }
+            exit(0);
+        case 'restore':
+            $app->dispatch('RESTORE', [], 'cli');
+            exit(0);
+        case 'simulate':
+            out($app->engine()->simulate());
+            exit(0);
+        case 'status':
+            $ups = $app->ups()->read();
+            out(['state' => $app->store->load(), 'ups' => $ups, 'power' => UpsReader::power($ups),
+                'runner' => App::runnerActive(), 'hook' => Hooks::status()]);
+            exit(0);
+        case 'hook':
+            $res = match ($arg) {
+                'install' => Hooks::install(),
+                'remove' => Hooks::remove(),
+                default => Hooks::status(),
+            };
+            out($res);
+            exit(0);
+        case 'uninstall':
+            Hooks::remove();
+            $app->removeCron();
+            $app->log->info('UPS Service Guard removed (configuration kept in ' . UpsGuard\CONFIG_DIR . ')');
+            exit(0);
+        default:
+            fwrite(STDERR, "usage: upsguard event|runner|boot|stopping|watchdog|run-stage|restore|simulate|status|hook|uninstall\n");
+            exit($cmd === 'help' ? 0 : 2);
+    }
+} catch (Throwable $e) {
+    openlog('upsguard', LOG_PID, LOG_DAEMON);
+    syslog(LOG_ERR, 'fatal: ' . $e->getMessage());
+    fwrite(STDERR, 'upsguard: ' . $e->getMessage() . "\n");
+    exit(1);
+}
