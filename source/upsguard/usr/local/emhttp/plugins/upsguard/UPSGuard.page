@@ -1,0 +1,18 @@
+Menu="Utilities"
+Title="UPS Service Guard"
+Icon="shield"
+Markdown="false"
+---
+<?php
+/* UPS Service Guard - WebGUI page. All data is loaded by js/upsguard.js from api.php. */
+$ug_dir = '/plugins/upsguard';
+$ug_ver = '0.1.0';
+$ug_css = is_file("/usr/local/emhttp$ug_dir/css/upsguard.css") ? filemtime("/usr/local/emhttp$ug_dir/css/upsguard.css") : $ug_ver;
+$ug_js = is_file("/usr/local/emhttp$ug_dir/js/upsguard.js") ? filemtime("/usr/local/emhttp$ug_dir/js/upsguard.js") : $ug_ver;
+?>
+<link rel="stylesheet" href="<?=$ug_dir?>/css/upsguard.css?v=<?=$ug_css?>">
+<div id="ugApp" data-base="<?=$ug_dir?>" data-version="<?=$ug_ver?>" data-power="unknown">
+  <noscript><div class="warnbox">UPS Service Guard needs JavaScript.</div></noscript>
+  <div class="empty">Ładowanie…</div>
+</div>
+<script src="<?=$ug_dir?>/js/upsguard.js?v=<?=$ug_js?>" defer></script>
