@@ -5,6 +5,19 @@ wersjonowanie: [Semantic Versioning](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+### Fixed
+- Zapis ustawień i wszystkie przyciski WebGUI (test dry-run, wykonanie etapu, przywracanie, hook) kończyły się
+  błędem „invalid CSRF token - reload the page”. Unraid (`local_prepend.php`) po sprawdzeniu tokenu usuwa
+  `csrf_token` z `$_POST`, więc własna kontrola w `api.php` nigdy go nie widziała. Strona wysyła teraz token
+  również jako `ug_csrf` (i w nagłówku `X-CSRF-Token`), a nowa klasa `Csrf` odczytuje `var.ini` z obu lokalizacji
+  Unraid i sprawdza go porównaniem odpornym na timing.
+
+### Added
+- Test regresyjny uruchamiający prawdziwe `api.php` za emulacją `local_prepend.php` Unraid; podgląd UI
+  (`tests/dev/serve.sh`) emuluje teraz tę samą obsługę CSRF.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
@@ -27,5 +40,6 @@ wersjonowanie: [Semantic Versioning](https://semver.org/lang/pl/).
 - Migracje konfiguracji (`schema_version`) z kopią `config.v<N>.json`; archiwum poprzedniej paczki do rollbacku.
 - Testy PHPUnit, test integracyjny na mockach, podgląd UI, powtarzalny build paczki, GitHub Actions CI.
 
-[Unreleased]: https://github.com/alaxae1/UPS-Service-Guard/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/alaxae1/UPS-Service-Guard/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/alaxae1/UPS-Service-Guard/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/alaxae1/UPS-Service-Guard/releases/tag/v0.1.0

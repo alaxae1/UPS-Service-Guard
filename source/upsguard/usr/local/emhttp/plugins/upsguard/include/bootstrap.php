@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace UpsGuard;
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const PLUGIN = 'upsguard';
 
 /** Resolve a path from the environment (tests) or fall back to the Unraid default. */

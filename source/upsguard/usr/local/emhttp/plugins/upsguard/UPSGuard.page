@@ -6,7 +6,7 @@ Markdown="false"
 <?php
 /* UPS Service Guard - WebGUI page. All data is loaded by js/upsguard.js from api.php. */
 $ug_dir = '/plugins/upsguard';
-$ug_ver = '0.1.0';
+$ug_ver = '0.1.1';
 $ug_css = is_file("/usr/local/emhttp$ug_dir/css/upsguard.css") ? filemtime("/usr/local/emhttp$ug_dir/css/upsguard.css") : $ug_ver;
 $ug_js = is_file("/usr/local/emhttp$ug_dir/js/upsguard.js") ? filemtime("/usr/local/emhttp$ug_dir/js/upsguard.js") : $ug_ver;
 ?>
