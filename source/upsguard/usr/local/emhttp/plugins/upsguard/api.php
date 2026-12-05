@@ -4,8 +4,9 @@
  * UPS Service Guard - JSON API for the WebGUI page.
  *
  * Reached only through the authenticated Unraid WebGUI (/plugins/upsguard/api.php).
- * GET  = read-only actions. POST = changes; Unraid validates csrf_token for every POST and we
- * check it again here. All input is validated by Config::validate() / whitelists.
+ * GET  = read-only actions. POST = changes. Unraid validates csrf_token for every POST and then removes
+ * it from $_POST, so the page also sends it as ug_csrf, which UpsGuard\Csrf checks again here.
+ * All input is validated by Config::validate() / whitelists.
  */
 
 declare(strict_types=1);
@@ -31,10 +32,7 @@ function reply(array $data, int $code = 200): never
 
 function csrf_ok(): bool
 {
-    $ini = @parse_ini_file(UpsGuard\path('UPSGUARD_VAR_INI', '/var/local/emhttp/var.ini'));
-    $want = is_array($ini) ? (string)($ini['csrf_token'] ?? '') : '';
-    $got = (string)($_POST['csrf_token'] ?? '');
-    return $want !== '' && $got !== '' && hash_equals($want, $got);
+    return UpsGuard\Csrf::valid($_POST, $_SERVER);
 }
 
 /** Small RAM cache so a dashboard refresh every few seconds costs at most one docker/virsh/upsc call. */
@@ -68,7 +66,7 @@ if (in_array($action, $writes, true)) {
         reply(['ok' => false, 'error' => 'POST required'], 405);
     }
     if (!csrf_ok()) {
-        reply(['ok' => false, 'error' => 'invalid CSRF token - reload the page'], 403);
+        reply(['ok' => false, 'error' => 'Invalid CSRF token - reload the page (Ctrl+F5).'], 403);
     }
 }
 $input = [];

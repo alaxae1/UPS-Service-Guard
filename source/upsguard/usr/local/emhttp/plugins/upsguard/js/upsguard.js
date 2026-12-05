@@ -87,9 +87,13 @@
     if (data !== undefined) {
       var body = new URLSearchParams();
       body.set('action', action);
-      body.set('csrf_token', typeof window.csrf_token === 'string' ? window.csrf_token : '');
+      // Unraid checks and then REMOVES csrf_token from $_POST, so it is sent a second time as ug_csrf
+      var token = typeof window.csrf_token === 'string' ? window.csrf_token : '';
+      body.set('csrf_token', token);
+      body.set('ug_csrf', token);
       body.set('data', JSON.stringify(data));
       opts.method = 'POST';
+      opts.headers['X-CSRF-Token'] = token;
       opts.body = body;
     }
     return fetch(url, opts).then(function (r) {

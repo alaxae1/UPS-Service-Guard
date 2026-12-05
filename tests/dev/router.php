@@ -13,6 +13,7 @@ if (str_starts_with($uri, '/plugins/upsguard/')) {
         return true;
     }
     if (str_ends_with($file, '.php')) {
+        require __DIR__ . '/unraid_prepend.php'; // same CSRF handling as a real Unraid server
         require $file;
         return true;
     }
