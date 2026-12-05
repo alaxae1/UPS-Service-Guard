@@ -1,0 +1,14 @@
+#!/bin/bash
+#
+# UPS Service Guard - called from the managed block in nut3's xnut-notify-hooks.sh.
+# Must return quickly and never fail the caller: nut3 runs hooks in the background and does not
+# wait for them, so the real work is done by the upsguard runner process.
+#
+case "$1" in
+    ONBATT|ONLINE|ONBATT_SHUTDOWN|LOWBATT|FSD|SHUTDOWN|COMMBAD|COMMOK|NOCOMM|EARLY_STAGE|REPLBATT) ;;
+    *) exit 0 ;;
+esac
+echo "UPS Service Guard: forwarding $1"
+/usr/bin/php /usr/local/emhttp/plugins/upsguard/scripts/upsguard event "$1" --source nut >/dev/null 2>&1 || \
+    logger -t upsguard "could not queue event $1"
+exit 0

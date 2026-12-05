@@ -1,0 +1,8 @@
+#!/bin/bash
+#
+# Unraid event "stopping" (array stop begins, before VMs and Docker are stopped).
+# emhttpd waits for this script, so during a UPS shutdown the ordered stop finishes here.
+# For a normal array stop (no outage in progress) it returns immediately.
+#
+/usr/bin/php /usr/local/emhttp/plugins/upsguard/scripts/upsguard stopping 2>&1 | logger -t upsguard
+exit 0

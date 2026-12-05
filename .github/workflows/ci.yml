@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP lint, PHPCS, PHPUnit
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: php -l
+        run: |
+          find source tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l source/upsguard/usr/local/emhttp/plugins/upsguard/scripts/upsguard
+      - name: PHPCS (PSR-12)
+        run: vendor/bin/phpcs
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+  shell:
+    name: ShellCheck, XML, integration, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck libxml2-utils php-cli
+      - name: ShellCheck
+        run: |
+          P=source/upsguard/usr/local/emhttp/plugins/upsguard
+          shellcheck -x $P/scripts/upsguard-hook $P/event/* source/upsguard/install/doinst.sh \
+            build/build.sh tests/integration/run.sh tests/mocks/* tests/dev/serve.sh
+      - name: Generated nut3 hook block parses and passes ShellCheck
+        run: |
+          { echo '#!/bin/bash'; php -r 'require "source/upsguard/usr/local/emhttp/plugins/upsguard/include/bootstrap.php"; echo UpsGuard\Hooks::block();'; } > /tmp/block.sh
+          bash -n /tmp/block.sh && shellcheck /tmp/block.sh
+      - name: Validate XML (.plg, icon sprite)
+        run: xmllint --noout upsguard.plg source/upsguard/usr/local/emhttp/plugins/upsguard/images/icons.svg
+      - name: Version consistency, reproducible package, checksums
+        run: build/build.sh --check
+      - name: Integration test (mocked upsc/docker/virsh)
+        run: tests/integration/run.sh

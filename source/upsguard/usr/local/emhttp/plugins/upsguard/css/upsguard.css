@@ -1,0 +1,335 @@
+/*!
+ * UPS Service Guard - Dark Frosted Glass UI.
+ * Everything is scoped under #ugApp so the Unraid theme (white/black/azure/gray) is never
+ * affected and its global input/button rules do not leak in.
+ * Glass = colourless smoky tint + polished rim; colour comes from the ambient backdrop.
+ * No refraction filter on purpose: the dashboard refreshes data every few seconds and must stay
+ * cheap on CPU and identical in Safari, Firefox and Chrome.
+ */
+#ugApp {
+  --ug-radius: 14px;
+  --ug-radius-lg: 22px;
+  --ug-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ug-tint-top: rgba(255, 255, 255, 0.07);
+  --ug-tint-bottom: rgba(150, 150, 160, 0.05);
+  --ug-smoke: rgba(12, 13, 18, 0.42);
+  --ug-rim-top: rgba(255, 255, 255, 0.42);
+  --ug-rim-hair: rgba(255, 255, 255, 0.08);
+  --ug-rim-bottom: rgba(255, 255, 255, 0.05);
+  --ug-border: rgba(255, 255, 255, 0.09);
+  --ug-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --ug-fg: #ececf1;
+  --ug-fg-2: rgba(236, 236, 241, 0.68);
+  --ug-fg-3: rgba(236, 236, 241, 0.45);
+  --ug-page: #0b0b10;
+  --ug-green: #34d399;
+  --ug-amber: #fbbf24;
+  --ug-red: #f87171;
+  --ug-blue: #60a5fa;
+  --ug-violet: #a78bfa;
+  --ug-accent: #7c83ff;
+  --ug-field: rgba(255, 255, 255, 0.06);
+  --ug-field-border: rgba(255, 255, 255, 0.12);
+  --ug-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ug-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0.5rem 0 1.5rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border-radius: var(--ug-radius-lg);
+  background: var(--ug-page);
+  color: var(--ug-fg);
+  font: 400 14px/1.45 var(--ug-font);
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  color-scheme: dark;
+}
+
+/* Ambient mesh: what the glass shows. Must look uneven with no panels on it. */
+#ugApp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 30rem at 18% 8%, rgba(99, 102, 241, 0.30), transparent 62%),
+    radial-gradient(34rem 28rem at 82% 22%, rgba(236, 72, 153, 0.16), transparent 62%),
+    radial-gradient(40rem 34rem at 60% 90%, rgba(6, 182, 212, 0.18), transparent 62%),
+    radial-gradient(30rem 24rem at 6% 96%, rgba(52, 211, 153, 0.10), transparent 60%);
+}
+#ugApp[data-power="onbatt"]::before {
+  background:
+    radial-gradient(38rem 30rem at 18% 8%, rgba(251, 146, 60, 0.30), transparent 62%),
+    radial-gradient(34rem 28rem at 82% 22%, rgba(239, 68, 68, 0.20), transparent 62%),
+    radial-gradient(40rem 34rem at 60% 90%, rgba(168, 85, 247, 0.16), transparent 62%);
+}
+
+#ugApp *, #ugApp *::before, #ugApp *::after { box-sizing: border-box; }
+#ugApp h1, #ugApp h2, #ugApp h3, #ugApp p { margin: 0; color: inherit; font-family: var(--ug-font); letter-spacing: 0; }
+#ugApp svg.ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+#ugApp svg.ic.sm { width: 15px; height: 15px; }
+#ugApp svg.ic.lg { width: 22px; height: 22px; }
+#ugApp .muted { color: var(--ug-fg-2); }
+#ugApp .faint { color: var(--ug-fg-3); }
+#ugApp .mono { font-family: var(--ug-mono); font-size: 12.5px; }
+#ugApp [hidden] { display: none !important; }
+
+/* ---------- glass tiers ---------- */
+#ugApp .glass {
+  position: relative;
+  border: 1px solid var(--ug-border);
+  border-radius: var(--ug-radius-lg);
+  background: linear-gradient(180deg, var(--ug-tint-top), var(--ug-tint-bottom)), var(--ug-smoke);
+  box-shadow: var(--ug-shadow), inset 0 1px 0 var(--ug-rim-top), inset 0 0 0 1px var(--ug-rim-hair), inset 0 -1px 0 var(--ug-rim-bottom);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+#ugApp .chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--ug-border);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ug-tint-top), var(--ug-tint-bottom));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--ug-fg-2);
+}
+#ugApp .chip.ok { color: var(--ug-green); }
+#ugApp .chip.warn { color: var(--ug-amber); }
+#ugApp .chip.bad { color: var(--ug-red); }
+#ugApp .chip.info { color: var(--ug-blue); }
+#ugApp .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+
+/* ---------- header ---------- */
+#ugApp .ug-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+#ugApp .ug-brand { display: flex; align-items: center; gap: 0.8rem; }
+#ugApp .ug-logo {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px;
+  background: linear-gradient(145deg, rgba(124, 131, 255, 0.55), rgba(56, 189, 248, 0.35));
+  border: 1px solid rgba(124, 131, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px rgba(99, 102, 241, 0.35);
+  color: #fff;
+}
+#ugApp .ug-brand h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+#ugApp .ug-brand p { font-size: 12.5px; color: var(--ug-fg-3); }
+#ugApp .ug-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+/* ---------- tabs (segmented control) ---------- */
+#ugApp .ug-tabs { display: flex; gap: 2px; padding: 4px; margin-bottom: 1rem; border-radius: 14px; overflow-x: auto; scrollbar-width: none; }
+#ugApp .ug-tabs::-webkit-scrollbar { display: none; }
+#ugApp .ug-tab {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.9rem; border-radius: 10px;
+  color: var(--ug-fg-2); font: 600 13px var(--ug-font); white-space: nowrap;
+  transition: background 160ms var(--ug-ease), color 160ms var(--ug-ease);
+}
+#ugApp .ug-tab:hover { color: var(--ug-fg); }
+#ugApp .ug-tab[aria-selected="true"] { color: var(--ug-fg); background: rgba(255, 255, 255, 0.11); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+#ugApp .ug-tab:focus-visible, #ugApp .btn:focus-visible, #ugApp .switch input:focus-visible + span { outline: 2px solid var(--ug-accent); outline-offset: 2px; }
+
+/* ---------- layout ---------- */
+#ugApp .grid { display: grid; gap: 1rem; }
+#ugApp .grid.dash { grid-template-columns: minmax(280px, 1.1fr) minmax(280px, 1.4fr); }
+#ugApp .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#ugApp .card { padding: 1.1rem 1.2rem; }
+#ugApp .card-h { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; }
+#ugApp .card-h h2 { white-space: nowrap; display: flex; align-items: center; gap: 0.5rem; font-size: 15px; font-weight: 650; }
+#ugApp .card-h h2 .ic { color: var(--ug-fg-2); }
+#ugApp .span-all { grid-column: 1 / -1; }
+#ugApp .grid > *, #ugApp .card, #ugApp .card-h > * { min-width: 0; }
+#ugApp .card-h > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+
+/* ---------- UPS hero ---------- */
+#ugApp .ups-hero { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+#ugApp .ring { position: relative; width: 132px; height: 132px; flex: none; }
+#ugApp .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+#ugApp .ring circle { fill: none; stroke-width: 10; }
+#ugApp .ring .track { stroke: rgba(255, 255, 255, 0.08); }
+#ugApp .ring .bar { stroke: var(--ug-green); stroke-linecap: round; transition: stroke-dashoffset 600ms var(--ug-ease), stroke 300ms; filter: drop-shadow(0 0 6px currentColor); }
+#ugApp .ring .lbl { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+#ugApp .ring .lbl b { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#ugApp .ring .lbl span { font-size: 11px; color: var(--ug-fg-3); text-transform: uppercase; letter-spacing: 0.08em; }
+#ugApp .metrics { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 0.65rem 1rem; min-width: 220px; }
+#ugApp .metric { display: flex; flex-direction: column; gap: 0.1rem; }
+#ugApp .metric small { display: flex; align-items: center; gap: 0.35rem; font-size: 11.5px; color: var(--ug-fg-3); text-transform: uppercase; letter-spacing: 0.06em; }
+#ugApp .metric strong { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* ---------- stage timeline ---------- */
+#ugApp .timeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+#ugApp .step { padding: 0.7rem 0.75rem; border-radius: var(--ug-radius); border: 1px solid var(--ug-border); background: rgba(255, 255, 255, 0.03); min-width: 0; }
+#ugApp .step .t { display: flex; align-items: center; gap: 0.4rem; font-weight: 650; font-size: 13px; }
+#ugApp .step .d { margin-top: 0.25rem; font-size: 11.5px; color: var(--ug-fg-3); overflow-wrap: anywhere; }
+#ugApp .step.done { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+#ugApp .step.done .t { color: var(--ug-green); }
+#ugApp .step.active { border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.1); }
+#ugApp .step.active .t { color: var(--ug-amber); }
+#ugApp .step.crit { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.1); }
+#ugApp .step.crit .t { color: var(--ug-red); }
+#ugApp .step.off { opacity: 0.45; }
+#ugApp .phase-line { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+#ugApp .phase-line strong { font-size: 17px; }
+
+/* ---------- buttons ---------- */
+#ugApp .btn {
+  all: unset; box-sizing: border-box; cursor: pointer; user-select: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  min-height: 38px; padding: 0.5rem 0.95rem; border-radius: 11px;
+  border: 1px solid var(--ug-border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: var(--ug-fg); font: 600 13px var(--ug-font); white-space: nowrap;
+  transition: transform 120ms var(--ug-ease), background 160ms, border-color 160ms;
+}
+#ugApp .btn:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07)); }
+#ugApp .btn:active { transform: scale(0.97); }
+#ugApp .btn[disabled] { opacity: 0.45; pointer-events: none; }
+#ugApp .btn.primary { background: linear-gradient(155deg, rgba(124, 131, 255, 0.75), rgba(79, 70, 229, 0.6)); border-color: rgba(124, 131, 255, 0.6); }
+#ugApp .btn.primary:hover { background: linear-gradient(155deg, rgba(124, 131, 255, 0.9), rgba(79, 70, 229, 0.75)); }
+#ugApp .btn.danger { background: linear-gradient(155deg, rgba(239, 68, 68, 0.55), rgba(185, 28, 28, 0.45)); border-color: rgba(248, 113, 113, 0.5); }
+#ugApp .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--ug-fg-2); }
+#ugApp .btn.ghost:hover { color: var(--ug-fg); background: rgba(255, 255, 255, 0.07); }
+#ugApp .btn.icon { padding: 0.45rem; min-width: 36px; min-height: 36px; }
+#ugApp .actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+#ugApp .actions .split { display: inline-flex; gap: 0; }
+#ugApp .actions .split .btn:first-child { border-radius: 11px 0 0 11px; }
+#ugApp .actions .split select { border-radius: 0 11px 11px 0 !important; border-left: 0 !important; width: auto !important; min-width: 120px; }
+
+/* ---------- forms ---------- */
+#ugApp label.f { display: flex; flex-direction: column; gap: 0.3rem; font-size: 12px; font-weight: 600; color: var(--ug-fg-2); min-width: 0; }
+#ugApp label.f .hint { font-weight: 400; color: var(--ug-fg-3); font-size: 11.5px; }
+#ugApp input[type="text"], #ugApp input[type="number"], #ugApp select, #ugApp textarea {
+  all: unset; box-sizing: border-box; display: block; width: 100%;
+  min-height: 36px; padding: 0.45rem 0.7rem; border-radius: 10px;
+  border: 1px solid var(--ug-field-border); background: var(--ug-field);
+  color: var(--ug-fg); font: 500 13.5px var(--ug-font);
+  transition: border-color 140ms, background 140ms;
+}
+#ugApp select { padding-right: 2rem; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23c7c7d1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.65rem center; }
+#ugApp select option { background: #1a1b22; color: var(--ug-fg); }
+#ugApp input:focus, #ugApp select:focus { border-color: rgba(124, 131, 255, 0.8); background: rgba(124, 131, 255, 0.08); }
+#ugApp input.invalid, #ugApp select.invalid { border-color: rgba(248, 113, 113, 0.8); }
+#ugApp input::placeholder { color: var(--ug-fg-3); }
+#ugApp .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.85rem 1rem; }
+
+/* iOS-style switch */
+#ugApp .switch { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--ug-fg); }
+#ugApp .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#ugApp .switch span { position: relative; width: 40px; height: 24px; flex: none; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid var(--ug-border); transition: background 180ms var(--ug-ease); }
+#ugApp .switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); transition: transform 180ms var(--ug-ease); }
+#ugApp .switch input:checked + span { background: var(--ug-green); }
+#ugApp .switch input:checked + span::after { transform: translateX(16px); }
+
+/* ---------- services ---------- */
+#ugApp .svc-list { display: flex; flex-direction: column; gap: 0.6rem; }
+#ugApp .svc { padding: 0.8rem 0.9rem; border-radius: var(--ug-radius); border: 1px solid var(--ug-border); background: rgba(255, 255, 255, 0.035); }
+#ugApp .svc.disabled { opacity: 0.55; }
+#ugApp .svc.protected-warn { border-color: rgba(248, 113, 113, 0.7); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12); }
+#ugApp .svc-top { display: flex; align-items: center; gap: 0.7rem; }
+#ugApp .svc-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; flex: none; background: rgba(255, 255, 255, 0.07); color: var(--ug-blue); }
+#ugApp .svc-ico.vm { color: var(--ug-violet); }
+#ugApp .svc-ico.shell { color: var(--ug-amber); }
+#ugApp .svc-name { flex: 1; min-width: 0; }
+#ugApp .svc-name b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ugApp .svc-name small { color: var(--ug-fg-3); font-size: 12px; }
+#ugApp .svc-sum { display: block; margin-top: 0.1rem; color: var(--ug-fg-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ugApp .svc-chev .ic { transition: transform 180ms var(--ug-ease); }
+#ugApp .svc.open .svc-chev .ic { transform: rotate(180deg); }
+#ugApp .svc:not(.open) .svc-body { display: none; }
+#ugApp .svc-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.7rem 0.85rem; margin-top: 0.8rem; }
+#ugApp .svc-body .wide { grid-column: 1 / -1; }
+#ugApp .svc-toggles { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: center; grid-column: 1 / -1; }
+#ugApp .warnbox { display: flex; gap: 0.55rem; align-items: flex-start; margin-top: 0.7rem; padding: 0.6rem 0.75rem; border-radius: 11px; background: rgba(248, 113, 113, 0.12); color: #fecaca; font-size: 12.5px; }
+#ugApp .warnbox.amber { background: rgba(251, 191, 36, 0.12); color: #fde68a; }
+#ugApp .warnbox.blue { background: rgba(96, 165, 250, 0.12); color: #bfdbfe; }
+#ugApp .empty { padding: 1.6rem; text-align: center; color: var(--ug-fg-3); }
+
+/* compact live table on the dashboard */
+#ugApp table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+#ugApp table.tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ug-fg-3); font-weight: 600; padding: 0 0.5rem 0.5rem; border: 0; background: none; }
+#ugApp table.tbl td { padding: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.06); background: none; color: var(--ug-fg); vertical-align: middle; }
+#ugApp table.tbl tr:hover td { background: rgba(255, 255, 255, 0.03); }
+#ugApp table.tbl .nm { display: flex; align-items: center; gap: 0.5rem; }
+
+/* history */
+#ugApp .hist { display: flex; flex-direction: column; max-height: 420px; overflow: auto; }
+#ugApp .hist-row { display: grid; grid-template-columns: 22px 92px 1fr; gap: 0.6rem; align-items: start; padding: 0.5rem 0.2rem; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 13px; }
+#ugApp .hist-row:first-child { border-top: 0; }
+#ugApp .hist-row .when { color: var(--ug-fg-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+#ugApp .hist-row.warning .ic { color: var(--ug-amber); }
+#ugApp .hist-row.error .ic { color: var(--ug-red); }
+#ugApp .hist-row.info .ic { color: var(--ug-blue); }
+#ugApp pre.log { margin: 0; max-height: 420px; overflow: auto; padding: 0.8rem; border-radius: 12px; background: rgba(0, 0, 0, 0.35); color: var(--ug-fg-2); font: 12px/1.5 var(--ug-mono); white-space: pre-wrap; word-break: break-word; border: 0; }
+
+/* protected chips */
+#ugApp .prot-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#ugApp .prot-list .chip { padding-right: 0.3rem; color: var(--ug-fg); }
+#ugApp .prot-list .chip button { all: unset; cursor: pointer; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--ug-fg-3); }
+#ugApp .prot-list .chip button:hover { color: var(--ug-red); background: rgba(255, 255, 255, 0.08); }
+#ugApp .row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; }
+#ugApp .row > label.f { flex: 1 1 180px; }
+
+/* sticky save bar */
+#ugApp .savebar { position: sticky; bottom: 0.75rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 16px; }
+#ugApp .savebar .muted { font-size: 12.5px; }
+
+/* ---------- modal ---------- */
+#ugApp .scrim { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ug-fade 160ms var(--ug-ease); }
+#ugApp .modal { width: min(640px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column; padding: 1.2rem; background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(150, 150, 160, 0.05)), rgba(18, 19, 26, 0.86); animation: ug-pop 200ms var(--ug-ease); }
+#ugApp .modal h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 17px; font-weight: 650; margin-bottom: 0.6rem; }
+#ugApp .modal .body { overflow: auto; color: var(--ug-fg-2); font-size: 13.5px; }
+#ugApp .modal .foot { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+#ugApp .plan-sec { margin-top: 0.8rem; }
+#ugApp .plan-sec h4 { margin: 0 0 0.35rem; font-size: 13px; color: var(--ug-fg); }
+#ugApp .plan-sec ol { margin: 0; padding-left: 1.2rem; }
+#ugApp .plan-sec li { margin: 0.15rem 0; }
+#ugApp .picker { display: grid; gap: 0.35rem; max-height: 50vh; overflow: auto; }
+#ugApp .picker label { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; border-radius: 10px; cursor: pointer; color: var(--ug-fg); }
+#ugApp .picker label:hover { background: rgba(255, 255, 255, 0.06); }
+#ugApp .picker input { accent-color: var(--ug-accent); width: 16px; height: 16px; }
+
+/* toast */
+#ugApp .toast { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 10001; display: flex; gap: 0.5rem; align-items: center; max-width: min(420px, calc(100vw - 2rem)); padding: 0.75rem 1rem; border-radius: 14px; font-weight: 600; animation: ug-pop 200ms var(--ug-ease); }
+#ugApp .toast.ok .ic { color: var(--ug-green); }
+#ugApp .toast.bad .ic { color: var(--ug-red); }
+
+@keyframes ug-fade { from { opacity: 0; } }
+@keyframes ug-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+/* ---------- responsive: iPad, iPhone ---------- */
+@media (max-width: 1100px) {
+  #ugApp .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  #ugApp .grid.dash, #ugApp .grid.two { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  #ugApp { border-radius: 16px; font-size: 13.5px; }
+  #ugApp .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ugApp .ring { width: 112px; height: 112px; }
+  #ugApp .ring .lbl b { font-size: 25px; }
+  #ugApp .actions .btn, #ugApp .actions .split { flex: 1 1 100%; }
+  #ugApp .actions .split .btn { flex: 1; }
+  #ugApp .hist-row { grid-template-columns: 20px 1fr; }
+  #ugApp .metrics { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ugApp .ups-hero { flex-direction: column; align-items: stretch; }
+  #ugApp .ring { align-self: center; }
+  #ugApp table.tbl .chip .lbl-sm { display: none; }
+  #ugApp .actions .split { display: flex; min-width: 0; }
+  #ugApp .actions .split .btn { min-width: 0; overflow: hidden; }
+  #ugApp .actions .split select { min-width: 0; flex: 0 0 38%; }
+  #ugApp .ug-brand p { display: none; }
+  #ugApp .hist-row .when { grid-column: 2; order: 2; }
+  #ugApp table.tbl .hide-sm { display: none; }
+  #ugApp .card { padding: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ugApp *, #ugApp *::before, #ugApp *::after { animation: none !important; transition: none !important; }
+}
+/* Firefox ESR without backdrop-filter: make the smoke denser so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #ugApp .glass { background: linear-gradient(180deg, var(--ug-tint-top), var(--ug-tint-bottom)), rgba(18, 19, 26, 0.88); }
+}

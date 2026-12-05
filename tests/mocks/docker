@@ -1,0 +1,14 @@
+#!/bin/bash
+# Mock docker CLI: one file per container in $MOCK_DIR/docker holding its state. Logs calls.
+D="$MOCK_DIR/docker"
+echo "docker $*" >> "$MOCK_DIR/calls.log"
+cmd="$1"; shift
+name="${!#}"
+case "$cmd" in
+    ps) for f in "$D"/*; do [ -f "$f" ] && printf '%s\t%s\n' "$(basename "$f")" "$(cat "$f")"; done ;;
+    stop) [ -f "$D/$name" ] || { echo "No such container: $name" >&2; exit 1; }; echo exited > "$D/$name"; echo "$name" ;;
+    start|unpause) [ -f "$D/$name" ] || exit 1; echo running > "$D/$name"; echo "$name" ;;
+    pause) echo paused > "$D/$name"; echo "$name" ;;
+    kill) echo "$name" ;;
+    *) echo "unsupported" >&2; exit 1 ;;
+esac

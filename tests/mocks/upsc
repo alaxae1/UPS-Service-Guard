@@ -1,0 +1,5 @@
+#!/bin/bash
+# Mock of NUT's upsc: prints $MOCK_DIR/ups.txt (edit that file to simulate the UPS).
+[ "$1" = "--" ] && shift
+[ -f "$MOCK_DIR/ups.txt" ] || { echo "Error: Driver not connected" >&2; exit 1; }
+cat "$MOCK_DIR/ups.txt"

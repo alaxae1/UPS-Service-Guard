@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<ruleset name="upsguard">
+    <description>PSR-12 for the plugin PHP code.</description>
+    <file>source/upsguard/usr/local/emhttp/plugins/upsguard/include</file>
+    <file>source/upsguard/usr/local/emhttp/plugins/upsguard/api.php</file>
+    <file>source/upsguard/usr/local/emhttp/plugins/upsguard/scripts/upsguard</file>
+    <file>tests</file>
+    <exclude-pattern>tests/dev/*</exclude-pattern>
+    <arg name="extensions" value="php,"/>
+    <arg value="sp"/>
+    <rule ref="PSR12">
+        <exclude name="Generic.Files.LineLength"/>
+    </rule>
+    <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">
+        <exclude-pattern>tests/Fakes.php</exclude-pattern>
+    </rule>
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>*/api.php</exclude-pattern>
+        <exclude-pattern>*/scripts/upsguard</exclude-pattern>
+        <exclude-pattern>*/bootstrap.php</exclude-pattern>
+        <exclude-pattern>tests/bootstrap.php</exclude-pattern>
+    </rule>
+</ruleset>
