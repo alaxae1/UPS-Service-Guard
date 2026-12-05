@@ -1,0 +1,83 @@
+<?xml version='1.0' standalone='yes'?>
+
+<!DOCTYPE PLUGIN [
+<!ENTITY name      "upsguard">
+<!ENTITY author    "alaxae1">
+<!ENTITY version   "0.1.0">
+<!ENTITY launch    "Settings/UPSGuard">
+<!ENTITY gitURL    "https://raw.githubusercontent.com/alaxae1/UPS-Service-Guard/main">
+<!ENTITY pluginURL "&gitURL;/upsguard.plg">
+<!ENTITY pkgURL    "&gitURL;/packages">
+<!ENTITY plgPATH   "/boot/config/plugins/&name;">
+<!ENTITY pkgNAME   "upsguard-&version;-noarch-1">
+<!ENTITY pkgSHA256 "e1ef7ad0d3e72a26401218f43f0ed5a123cbd864f894008eb212a3a7e9278089">
+<!ENTITY pkgMD5    "3ce8653ffcfd579aa425f141a24dcd30">
+<!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
+]>
+
+<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" support="https://github.com/alaxae1/UPS-Service-Guard/issues" icon="shield" min="7.0.0">
+
+<CHANGES>
+## UPS Service Guard
+###0.1.0
+- Initial release: staged management of Docker containers, VMs and shell services while on UPS battery, integrated with NUT v3 (nut3).
+- ONBATT delay, up to 3 stages (time / battery % / runtime), ordered shutdown stage on LOWBATT/FSD, restore on ONLINE in reverse order.
+- Protected services, dry-run mode and simulation, persistent idempotent state, watchdog, syslog + rotated log file.
+- Dark Frosted Glass WebGUI page (Settings / User Utilities).
+</CHANGES>
+
+<!-- pre-install: directories and an informational check for nut3 (never blocks the install) -->
+<FILE Run="/bin/bash">
+<INLINE>
+mkdir -p &plgPATH;/archive
+chmod 0700 &plgPATH;
+if [ ! -d /boot/config/plugins/nut3 ]; then
+    echo "WARNING: the NUT v3 plugin (nut3) was not found. UPS Service Guard installs, but needs nut3 to receive UPS events."
+fi
+# rollback support: keep exactly one previous package in archive/, drop older ones
+for old in &plgPATH;/upsguard-*.txz; do
+    [ -f "$old" ] || continue
+    [ "$(basename "$old")" = "&pkgNAME;.txz" ] &amp;&amp; continue
+    rm -f &plgPATH;/archive/upsguard-*.txz
+    mv -f "$old" &plgPATH;/archive/
+done
+</INLINE>
+</FILE>
+
+<!-- the package (verified by SHA256 before installation) -->
+<FILE Name="&plgPATH;/&pkgNAME;.txz" Run="upgradepkg --install-new">
+<URL>&pkgURL;/&pkgNAME;.txz</URL>
+<SHA256>&pkgSHA256;</SHA256>
+</FILE>
+
+<!-- post-install: migrate config, install the nut3 hook + watchdog cron, resume an interrupted outage -->
+<FILE Run="/bin/bash">
+<INLINE>
+/usr/bin/php &emhttp;/scripts/upsguard boot 2>&amp;1 | logger -t upsguard
+echo ""
+echo "-----------------------------------------------------------"
+echo " UPS Service Guard &version; has been installed."
+echo " Settings -> User Utilities -> UPS Service Guard"
+echo " Configuration: &plgPATH;/config.json (kept on update and removal)"
+echo " A fresh install starts in DRY-RUN mode (actions are only logged)."
+echo "-----------------------------------------------------------"
+echo ""
+</INLINE>
+</FILE>
+
+<!-- removal: unhook from nut3, remove cron, stop the runner, remove the package. Configuration is KEPT. -->
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+/usr/bin/php &emhttp;/scripts/upsguard uninstall 2>&amp;1 | logger -t upsguard
+pkill -f "&emhttp;/scripts/upsguard runner" 2>/dev/null
+removepkg &pkgNAME; >/dev/null 2>&amp;1
+rm -f &plgPATH;/&pkgNAME;.txz
+rm -rf &emhttp; /var/run/upsguard
+echo ""
+echo "UPS Service Guard has been removed. Your configuration was kept in &plgPATH;"
+echo "(delete that folder manually if you do not plan to reinstall)."
+echo ""
+</INLINE>
+</FILE>
+
+</PLUGIN>

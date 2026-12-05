@@ -1,0 +1,12 @@
+        |-----handy-ruler------------------------------------------------------|
+upsguard: upsguard (UPS Service Guard for Unraid)
+upsguard:
+upsguard: Manages which Docker containers, virtual machines and custom
+upsguard: services keep running while the server is on UPS battery power,
+upsguard: in configurable stages, until a safe shutdown by NUT (nut3).
+upsguard: Restores the services when mains power returns.
+upsguard:
+upsguard: https://github.com/alaxae1/UPS-Service-Guard
+upsguard:
+upsguard:
+upsguard:
