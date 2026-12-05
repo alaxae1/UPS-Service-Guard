@@ -1,0 +1,15 @@
+#!/bin/bash
+# Mock virsh: one file per domain in $MOCK_DIR/vm holding its state. Logs calls.
+V="$MOCK_DIR/vm"
+echo "virsh $*" >> "$MOCK_DIR/calls.log"
+[ "$1" = "-q" ] && shift
+cmd="$1"; shift
+name="${!#}"
+case "$cmd" in
+    list) for f in "$V"/*; do [ -f "$f" ] && basename "$f"; done ;;
+    domstate) [ -f "$V/$name" ] || { echo "error: failed to get domain '$name'" >&2; exit 1; }; cat "$V/$name" ;;
+    shutdown|destroy) echo "shut off" > "$V/$name" ;;
+    start|resume) echo running > "$V/$name" ;;
+    suspend) echo paused > "$V/$name" ;;
+    *) exit 1 ;;
+esac
